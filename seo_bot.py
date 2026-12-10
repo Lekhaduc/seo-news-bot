@@ -28,6 +28,17 @@ def load_seen():
 def strip_html(s):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s or "")).strip()
 
+def get_feed(url):
+    try:
+        r = requests.get(url, timeout=30, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                          "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"})
+        print(f"{url} -> HTTP {r.status_code}")
+        return feedparser.parse(r.content)
+    except Exception as ex:
+        print(f"{url} -> LỖI: {ex}")
+        return feedparser.parse("")
+
 
 def page_text(url, fallback):
     try:
@@ -72,13 +83,16 @@ first_run = not seen
 new_items = []
 
 for source, url in FEEDS.items():
-    feed = feedparser.parse(url)
-    for e in feed.entries[:10]:
-        uid = e.get("id") or e.get("link")
+    feed = get_feed(url)
+    entries = feed.entries[:10]
+    print(f"{source}: {len(entries)} bài")
+    uids = [e.get("id") or e.get("link") for e in entries]
+    new_source = not any(u in seen for u in uids if u)   # nguồn mới: chỉ ghi nhớ, không gửi
+    for e, uid in zip(entries, uids):
         if not uid or uid in seen:
             continue
         seen.add(uid)
-        if not first_run:
+        if not first_run and not new_source:
             new_items.append((source, e))
 
 for source, e in new_items[:15]:
