@@ -14,7 +14,7 @@ SEEN_FILE = "seen.json"
 TG_TOKEN = os.environ["TG_TOKEN"]
 TG_CHAT = os.environ["TG_CHAT_ID"]
 API_KEY = os.environ["GEMINI_API_KEY"]
-GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.1-flash-lite"]   # có thể thêm model dự phòng, cách nhau bằng dấu phẩy
+GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"]   # có thể thêm model dự phòng, cách nhau bằng dấu phẩy
 
 
 def load_seen():
