@@ -5,7 +5,7 @@ FEEDS = {
     "Google Search Status": "https://status.search.google.com/en/feed.atom",
     "Google Search Central Blog": "https://developers.google.com/search/blog/feed.xml",
     "Google Docs Updates": "https://developers.google.com/search/updates/search_docs_updates.rss",
-    "Search Engine Land": "https://searchengineland.com/feed",
+    "Search Engine Land": "https://news.google.com/rss/search?q=site:searchengineland.com&hl=en-US&gl=US&ceid=US:en",
     "Search Engine Journal": "https://www.searchenginejournal.com/feed/",
     "Search Engine Roundtable": "https://www.seroundtable.com/index.xml",
 }
@@ -56,6 +56,7 @@ def summarize(source, title, content):
 • Ảnh hưởng tới SEO/website
 • Việc nên làm (nếu có)
 Chỉ dùng gạch đầu dòng "•", không dùng markdown như ** hay #.
+Nếu nội dung quá ngắn (chỉ có tiêu đề), chỉ tóm tắt những gì có, không tự suy đoán thêm.
 
 Nguồn: {source}
 Tiêu đề: {title}
