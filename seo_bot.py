@@ -58,10 +58,13 @@ def page_text(url, fallback):
 
 
 def summarize(source, title, content):
-    prompt = f"""Bạn là chuyên gia SEO. Tóm tắt bài sau bằng tiếng Việt, ngắn gọn, gồm:
-• 3-5 ý chính
-• Ảnh hưởng tới SEO/website
-• Việc nên làm (nếu có)
+    prompt = f"""Bạn là chuyên gia SEO. Tóm tắt bài sau bằng tiếng Việt, ngắn gọn, theo đúng mẫu:
+📌 Ý chính:
+• (3-5 ý)
+⚠️ Ảnh hưởng SEO:
+• (1-2 ý)
+✅ Việc nên làm:
+• (1-2 ý, bỏ mục này nếu không có)
 Chỉ dùng gạch đầu dòng "•", không dùng markdown như ** hay #.
 Nếu nội dung quá ngắn (chỉ có tiêu đề), chỉ tóm tắt những gì có, không tự suy đoán thêm.
 
@@ -150,6 +153,7 @@ print(f"Cần gửi: {len(new_items)} bài")
 
 for ts, source, uid, e in new_items[:MAX_PER_RUN]:
     title, link = e.get("title", ""), e.get("link", "")
+    title = re.sub(r"\s+-\s+Search Engine Land$", "", title)
     fallback = strip_html(e.get("summary", ""))
     content = page_text(link, fallback) if link else fallback
     hot = source == "Google Search Status" or any(k in title.lower() for k in HOT)
