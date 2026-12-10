@@ -1,4 +1,5 @@
 name: SEO News Bot
+
 on:
   schedule:
     - cron: "0 * * * *"
@@ -7,23 +8,35 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: seo-bot
+  cancel-in-progress: false
+
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - run: pip install feedparser requests
+
       - run: python seo_bot.py
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - name: Lưu danh sách bài đã gửi
+
+      - name: Lưu seen.json
+        if: always()
         run: |
-          git config user.name "seo-bot"
-          git config user.email "bot@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add seen.json
-          git diff --cached --quiet || (git commit -m "update seen" && git push)
+          git commit -m "update seen.json" || exit 0
+          git pull --rebase
+          git push
