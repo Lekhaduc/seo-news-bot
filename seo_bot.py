@@ -77,7 +77,7 @@ Nội dung:
                     time.sleep(15 * (attempt + 1))
                     continue
                 r.raise_for_status()
-                time.sleep(5)
+                time.sleep(6)
                 return r.json()["candidates"][0]["content"]["parts"][0]["text"]
             except requests.RequestException as ex:
                 last_err = f"{ex}"
