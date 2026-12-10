@@ -14,7 +14,7 @@ SEEN_FILE = "seen.json"
 TG_TOKEN = os.environ["TG_TOKEN"]
 TG_CHAT = os.environ["TG_CHAT_ID"]
 API_KEY = os.environ["GEMINI_API_KEY"]
-GEMINI_MODEL = "gemini-4-hydrogen"
+GEMINI_MODELS = ["gemini-4-hydrogen"]   # có thể thêm model dự phòng, cách nhau bằng dấu phẩy
 
 
 def load_seen():
@@ -62,16 +62,27 @@ Nguồn: {source}
 Tiêu đề: {title}
 Nội dung:
 {content}"""
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
-        headers={"x-goog-api-key": API_KEY, "content-type": "application/json"},
-        json={"contents": [{"parts": [{"text": prompt}]}]},
-        timeout=90,
-    )
-    r.raise_for_status()
-    time.sleep(5)
-    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-
+    last_err = None
+    for model in GEMINI_MODELS:
+        for attempt in range(3):          # thử tối đa 3 lần mỗi model
+            try:
+                r = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                    headers={"x-goog-api-key": API_KEY, "content-type": "application/json"},
+                    json={"contents": [{"parts": [{"text": prompt}]}]},
+                    timeout=90,
+                )
+                if r.status_code in (429, 500, 503):   # quá tải -> đợi rồi thử lại
+                    last_err = f"HTTP {r.status_code} ({model})"
+                    time.sleep(15 * (attempt + 1))
+                    continue
+                r.raise_for_status()
+                time.sleep(5)
+                return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            except requests.RequestException as ex:
+                last_err = f"{ex}"
+                time.sleep(15 * (attempt + 1))
+    raise RuntimeError(f"Gemini lỗi sau nhiều lần thử: {last_err}")
 
 def send(text):
     requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
