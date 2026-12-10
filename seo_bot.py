@@ -62,9 +62,9 @@ Nguồn: {source}
 Tiêu đề: {title}
 Nội dung:
 {content}"""
-    last_err = None
+    errors = []
     for model in GEMINI_MODELS:
-        for attempt in range(3):          # thử tối đa 3 lần mỗi model
+        for attempt in range(3):
             try:
                 r = requests.post(
                     f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
@@ -72,17 +72,21 @@ Nội dung:
                     json={"contents": [{"parts": [{"text": prompt}]}]},
                     timeout=90,
                 )
-                if r.status_code in (429, 500, 503):   # quá tải -> đợi rồi thử lại
-                    last_err = f"HTTP {r.status_code} ({model})"
-                    time.sleep(15 * (attempt + 1))
-                    continue
-                r.raise_for_status()
+            except requests.RequestException as ex:
+                print(f"[{model}] lần {attempt + 1}: lỗi kết nối: {ex}")
+                errors.append(f"{model}: kết nối")
+                time.sleep(15 * (attempt + 1))
+                continue
+            if r.status_code == 200:
                 time.sleep(6)
                 return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            except requests.RequestException as ex:
-                last_err = f"{ex}"
+            print(f"[{model}] lần {attempt + 1}: HTTP {r.status_code} {r.text[:300]}")
+            errors.append(f"{model}: HTTP {r.status_code}")
+            if r.status_code in (429, 500, 503):   # quá tải -> đợi rồi thử lại
                 time.sleep(15 * (attempt + 1))
-    raise RuntimeError(f"Gemini lỗi sau nhiều lần thử: {last_err}")
+                continue
+            break                                  # lỗi khác (400/403/404) -> sang model sau
+    raise RuntimeError("Gemini lỗi: " + ", ".join(dict.fromkeys(errors)))
 
 def send(text):
     requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
