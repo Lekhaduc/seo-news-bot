@@ -97,6 +97,10 @@ def build_prompt(source, title, content):
 Quy tắc bắt buộc:
 - Mục "Ý chính" CHỈ chứa thông tin có trong bài. Không thêm, không phóng đại, không suy diễn.
 - Giữ nguyên chi tiết cụ thể: tên tính năng, tên nút, điều kiện áp dụng, con số, ngày tháng.
+- Giữ nguyên mức độ chắc chắn và nguồn của thông tin ("nghi ngờ", "theo tác giả", "có liên quan"...). Không biến suy đoán hay nhận định riêng của tác giả thành sự thật.
+- Mô tả đúng bản chất số liệu: đo cái gì (tần suất dùng khác mức độ tin tưởng), tăng hay giảm (cải thiện LCP nghĩa là LCP giảm), tương quan hay nhân quả.
+- Nếu bài có cảnh báo, ngoại lệ hoặc lời khuyên "không nên áp dụng", phải giữ lại trong Ý chính.
+- Nếu bài là nội dung tài trợ (sponsored), ghi "(Bài tài trợ bởi ...)" ở ý đầu tiên.
 - Phân biệt tin mới và tin nhắc lại. Nếu bài chỉ nhắc lại thông báo cũ thì ghi "nhắc lại", không ghi "thông báo chính thức".
 - Với bài dạng danh sách ("X lỗi", "X cách"...), không viết kiểu "bài liệt kê X lỗi". Hãy nêu cụ thể 3-4 mục quan trọng hoặc mới nhất.
 - Ưu tiên thông tin mới hoặc gây bất ngờ. Bỏ qua kiến thức nền mà dân SEO đã biết.
