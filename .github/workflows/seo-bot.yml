@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install feedparser requests
+      - run: pip install feedparser requests trafilatura
 
       - run: python seo_bot.py
         env:
