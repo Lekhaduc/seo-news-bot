@@ -7,8 +7,8 @@ FEEDS = {
     "Google Search Central Blog": "https://developers.google.com/search/blog/feed.xml",
     "Google Docs Updates": "https://developers.google.com/search/updates/search_docs_updates.rss",
     # Feed gốc của SEL. Nếu log báo lỗi hoặc 0 bài, quay lại dòng Google News bên dưới
-    "Search Engine Land": "https://searchengineland.com/feed",
-    # "Search Engine Land": "https://news.google.com/rss/search?q=site:searchengineland.com&hl=en-US&gl=US&ceid=US:en",
+    #"Search Engine Land": "https://searchengineland.com/feed",
+    "Search Engine Land": "https://news.google.com/rss/search?q=site:searchengineland.com&hl=en-US&gl=US&ceid=US:en",
     "Search Engine Journal": "https://www.searchenginejournal.com/feed/",
     "Search Engine Roundtable": "https://www.seroundtable.com/index.xml",
 }
@@ -210,6 +210,9 @@ sent = 0
 for ts, source, uid, e in new_items[:MAX_PER_RUN]:
     title, link = e.get("title", ""), e.get("link", "")
     title = re.sub(r"\s+-\s+Search Engine Land$", "", title)
+    if title.startswith("Daily Search Forum Recap"):
+        seen[uid] = time.time()
+        continue
     fallback = strip_html(e.get("summary", ""))
     content = page_text(link, fallback)
     print(f"{source} | {title[:60]} | nội dung {len(content)} ký tự")
