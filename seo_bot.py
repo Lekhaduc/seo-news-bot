@@ -22,7 +22,7 @@ GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-f
 exhausted = set()          # model đã hết quota ngày trong lần chạy này
 
 VN_TZ = timezone(timedelta(hours=7))
-MAX_PER_RUN = 60           # số bài tối đa mỗi lần chạy, dư thì gửi lần sau
+MAX_PER_RUN = 5           # số bài tối đa mỗi lần chạy, dư thì gửi lần sau
 LOOKBACK_HOURS = 36        # lấy bài trong 36 giờ gần nhất, seen.json lo chống trùng
 SEEN_KEEP_DAYS = 7         # xóa uid cũ hơn 7 ngày khỏi seen.json cho file khỏi phình
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -227,7 +227,7 @@ for ts, source, uid, e in new_items[:MAX_PER_RUN]:
         continue                                    # không gửi, không đánh dấu seen
 
     hot = source == "Google Search Status" or any(k in title.lower() for k in HOT)
-    tag = "🔴 GOOGLE UPDATE" if hot else "📰 Tin SEO"
+    tag = "🔴 GOOGLE UPDATE" if hot else "📰 Tin Tức"
     when = datetime.fromtimestamp(ts, VN_TZ).strftime("%H:%M %d/%m")
     if send(f"{tag} | {source} | {when}\n{title}\n\n{summary}\n\n🔗 {link}"):
         seen[uid] = time.time()                     # chỉ đánh dấu khi gửi thành công
